@@ -6,7 +6,16 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const app = express();
-app.use(cors());
+// Baki saara code upar wese hi rehne dein...
+
+// Is line ko check karein ya is se replace kar dein:
+app.use(cors({
+    origin: '*', // Yeh har website/origin ko data bhejne ki ijazat deta hai
+    methods: ['GET', 'POST'],
+    allowedHeaders: ['Content-Type']
+}));
+
+// Baki niche ka routes aur Supabase waala code wese hi rehne dein...
 app.use(express.json());
 
 // Supabase Connection
