@@ -12,8 +12,8 @@ document.getElementById('trialForm').addEventListener('submit', async (e) => {
     };
 
     try {
-        // 🌟 LOCALHOST KO HATA KAR APNA LIVE VERCEL LINK LAGAYEIN 🌟
-        const response = await fetch('https://noor-backend-one.vercel.app/api/book-trial', {
+        // Aapka bilkul sahi aur live Vercel backend link
+        const response = await fetch('https://noor-backend-adz2.vercel.app/api/book-trial', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

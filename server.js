@@ -1,52 +1,41 @@
-const express = require('express');
-const cors = require('cors');
-const fs = require('fs'); // Yeh library file save karne ke liye hoti hai (install nahi karni parti)
-const path = require('path');
+import express from 'express';
+import cors from 'cors';
+import { createClient } from '@supabase/supabase-js';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 const app = express();
-
-// Middlewares
 app.use(cors());
 app.use(express.json());
 
-// Form Submission ka API Endpoint
-app.post('/api/book-trial', (req, res) => {
+// Supabase Connection
+const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY);
+
+// API Endpoint for booking trial
+app.post('/api/book-trial', async (req, res) => {
     const { fullName, email, phone, course } = req.body;
 
-    // Naya data jo user ne form mein fill kiya
-    const newUserData = {
-        fullName,
-        email,
-        phone,
-        course,
-        submittedAt: new Date().toISOString()
-    };
+    if (!fullName || !email || !phone || !course) {
+        return res.status(400).json({ error: "Tamam maloomat bharna zaroori hain." });
+    }
 
-    const filePath = path.join(__dirname, 'requests.json');
+    try {
+        // Data ko online Supabase table mein insert karna
+        const { data, error } = await supabase
+            .from('trial_requests')
+            .insert([{ fullName, email, phone, course }]);
 
-    // Pehle se majood data read karein
-    fs.readFile(filePath, 'utf8', (err, data) => {
-        let json = [];
-        
-        if (!err && data) {
-            json = JSON.parse(data); // Purana data read kiya
-        }
+        if (error) throw error;
 
-        json.push(newUserData); // Naya data list mein add kiya
-
-        // Dobara file mein save kar diya
-        fs.writeFile(filePath, JSON.stringify(json, null, 2), (err) => {
-            if (err) {
-                console.error(err);
-                return res.status(500).json({ error: "Data save nahi ho saka." });
-            }
-            res.status(200).json({ message: "Aapki request kamyabi se save ho gayi hai!" });
-        });
-    });
+        res.status(200).json({ message: "Aapki request Supabase cloud par save ho gayi hai!" });
+    } catch (error) {
+        console.error("Database Error:", error);
+        res.status(500).json({ error: "Database mein data save nahi ho saka." });
+    }
 });
 
-// Server run karne ke liye port
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
     console.log(`Backend server running on http://localhost:${PORT}`);
 });
